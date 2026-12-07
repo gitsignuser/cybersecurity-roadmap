@@ -1,0 +1,699 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Root Trail</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: sticky progress bar, "Study next" strip with track focus chips, then a tiered skill tree
+   (level rows, curved prerequisite connectors) and a detail drawer (side panel on desktop, sheet on phones). */
+:root{
+  --bg:#eceff3; --panel:#ffffff; --panel2:#f3f5f8; --ink:#121c2b; --muted:#566478;
+  --line:#c5ccd7; --line-strong:#8793a6; --accent:#d9480f; --accent-ink:#ffffff;
+  --done:#14715b; --prog:#b7791f;
+  --t-found:#586a80; --t-prac:#b21fc4; --t-web:#2563eb; --t-sys:#7c3aed;
+  --t-bin:#a5530a; --t-hw:#0e7490; --t-bb:#4d7c0f; --t-def:#be123c;
+  --shadow:0 1px 2px rgba(18,28,43,.08),0 8px 24px rgba(18,28,43,.08);
+  --f-disp:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1320; --panel:#121d2e; --panel2:#0f1827; --ink:#e7edf5; --muted:#92a1b5;
+    --line:#2a3b53; --line-strong:#4c6180; --accent:#ff8a4c; --accent-ink:#1a0d04;
+    --done:#3ecfa8; --prog:#f0b84a;
+    --t-found:#9db0c6; --t-prac:#e879f9; --t-web:#6ea8ff; --t-sys:#a78bfa;
+    --t-bin:#e3a35f; --t-hw:#22d3ee; --t-bb:#a3e635; --t-def:#fb7185;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1320; --panel:#121d2e; --panel2:#0f1827; --ink:#e7edf5; --muted:#92a1b5;
+  --line:#2a3b53; --line-strong:#4c6180; --accent:#ff8a4c; --accent-ink:#1a0d04;
+  --done:#3ecfa8; --prog:#f0b84a;
+  --t-found:#9db0c6; --t-prac:#e879f9; --t-web:#6ea8ff; --t-sys:#a78bfa;
+  --t-bin:#e3a35f; --t-hw:#22d3ee; --t-bb:#a3e635; --t-def:#fb7185;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:25;background:var(--bg)}
+.mono{font-family:var(--f-mono)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* progress bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.barin{display:flex;align-items:center;gap:16px;padding-block:10px}
+.brand{font:600 13px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.prog{flex:1;display:flex;align-items:center;gap:12px;min-width:0;justify-content:flex-end}
+.meter{flex:1;max-width:360px;height:8px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+.meter i{display:block;height:100%}
+#mDone{background:var(--done)} #mProg{background:var(--prog)}
+#progtxt{font-size:12px;color:var(--muted);white-space:nowrap}
+
+/* intro */
+.intro{padding-block:36px 8px}
+h1{font:700 clamp(34px,6vw,56px)/1.02 var(--f-disp);letter-spacing:-.02em;margin:0 0 12px}
+.lede{max-width:62ch;color:var(--muted);margin:0 0 14px;font-size:16px}
+.rule{display:inline-block;font:500 12px var(--f-mono);border:1px solid var(--line-strong);border-radius:6px;padding:5px 9px;color:var(--ink);background:var(--panel)}
+h2{font:600 22px/1.2 var(--f-disp);margin:0 0 6px;letter-spacing:-.01em}
+section.blk{padding-block:28px 6px}
+.hint{color:var(--muted);margin:0 0 16px;font-size:14px}
+
+/* study next */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-strong);background:var(--panel);border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.chip .cnt{font-size:11px;opacity:.7}
+.nextgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.ncard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;cursor:pointer;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0;box-shadow:var(--shadow)}
+.ncard:first-child{border-color:var(--accent)}
+.ncard .rank{font-size:11px;color:var(--accent);font-weight:600;letter-spacing:.1em}
+.ncard .ntrack{font:600 10px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ncard .nttl{font:600 17px/1.25 var(--f-disp)}
+.ncard .nwhy{color:var(--muted);font-size:13px}
+.ncard .ngo{margin-top:6px;font:600 12px var(--f-mono);color:var(--accent)}
+.empty{background:var(--panel);border:1px dashed var(--line-strong);border-radius:12px;padding:16px;color:var(--muted)}
+
+/* tree */
+#treewrap{position:relative;padding-block:26px 40px}
+#edges{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+.edge{fill:none;stroke:var(--line);stroke-width:1.5}
+.edge.d{stroke:var(--done);opacity:.75}
+.edge.dim{opacity:.22}
+.edge.hl{stroke:var(--ink);stroke-width:2.4;opacity:1}
+#tree{position:relative;z-index:1;display:flex;flex-direction:column;gap:58px}
+.tier{display:flex;flex-direction:column;align-items:center;gap:12px}
+.tier-label{font:600 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:20px 16px}
+.node{position:relative;width:196px;max-width:100%}
+.node .open{display:block;width:100%;min-height:82px;text-align:left;cursor:pointer;background:var(--panel);border:1.5px solid var(--line-strong);border-left:5px solid var(--tc);border-radius:10px;padding:10px 40px 10px 11px;min-width:0}
+.node .tag{display:block;font:600 10px var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.node .ttl{display:block;font:600 14px/1.25 var(--f-disp);margin-top:3px;overflow-wrap:anywhere}
+.node .meta{display:block;font:11px var(--f-mono);color:var(--muted);margin-top:7px}
+.node.locked .open{background:var(--panel2);border-style:dashed;border-color:var(--line)}
+.node.locked .ttl{color:var(--muted)}
+.node.done .open{background:color-mix(in srgb,var(--done) 10%,var(--panel));border-color:var(--done)}
+.node.prog .open{border-color:var(--prog)}
+.node.rec .open{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 24%,transparent)}
+.node.sel .open{outline:2px solid var(--ink);outline-offset:2px}
+.node.dim{opacity:.38}
+.nextTag{position:absolute;top:-9px;left:12px;background:var(--accent);color:var(--accent-ink);font:600 10px var(--f-mono);letter-spacing:.08em;padding:1px 7px;border-radius:4px;z-index:2}
+.mark{position:absolute;top:9px;right:9px;width:24px;height:24px;border-radius:50%;border:1.8px solid var(--line-strong);background:var(--panel);display:grid;place-items:center;cursor:pointer;padding:0;color:#fff}
+.mark svg{opacity:0}
+.node.prog .mark{border-color:var(--prog);background:linear-gradient(90deg,var(--prog) 50%,var(--panel) 50%)}
+.node.done .mark{border-color:var(--done);background:var(--done)}
+.node.done .mark svg{opacity:1}
+
+/* drawer */
+#drawer{position:fixed;z-index:30;background:var(--panel);color:var(--ink);overflow:auto;box-shadow:var(--shadow)}
+#scrim{position:fixed;inset:0;z-index:28;background:rgba(5,10,18,.45)}
+@media (min-width:1000px){
+  #drawer{top:0;right:0;bottom:0;width:380px;border-left:1px solid var(--line);padding:calc(20px + env(safe-area-inset-top,0px)) calc(20px + env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) 22px}
+  #scrim{display:none}
+  body.has-drawer .wrap{margin-right:380px;max-width:calc(100% - 380px)}
+}
+@media (max-width:999px){
+  #drawer{left:0;right:0;bottom:0;max-height:80vh;border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:18px max(18px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-right,0px))}
+}
+.dtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.dtag{font:600 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dtag i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.close{border:1px solid var(--line-strong);background:var(--panel2);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:13px}
+#drawer h3{font:600 24px/1.2 var(--f-disp);margin:8px 0 8px;letter-spacing:-.01em}
+#drawer p{margin:0 0 14px;color:var(--muted)}
+.seg{display:flex;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;margin-bottom:18px}
+.seg button{flex:1;border:0;background:var(--panel);padding:9px 6px;font-size:13px;cursor:pointer;border-right:1px solid var(--line-strong)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+.dh{font:600 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{border:1px solid var(--line-strong);background:var(--panel2);border-radius:99px;padding:3px 10px;font-size:12px;cursor:pointer}
+.pill.ok{border-color:var(--done);color:var(--done)}
+.res{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.res li{display:flex;align-items:flex-start;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.res input{margin-top:3px;width:16px;height:16px;accent-color:var(--done);flex:none}
+.res a{color:var(--ink);font-weight:500;text-decoration-color:var(--line-strong);text-underline-offset:3px;overflow-wrap:anywhere}
+.res .k{display:block;font:500 11px var(--f-mono);color:var(--muted);margin-top:2px}
+
+footer{padding-block:12px 56px;color:var(--muted);font-size:13px;display:flex;flex-direction:column;gap:10px;max-width:70ch}
+.reset{align-self:flex-start;border:1px solid var(--line-strong);background:var(--panel);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:13px}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.danger{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:13px;font-weight:600}
+@media (prefers-reduced-motion:no-preference){.node .open,.ncard,.chip{transition:border-color .15s,box-shadow .15s,background .15s}}
+@media (max-width:520px){.brand{display:none}.prog{justify-content:space-between}.meter{max-width:none}}
+</style>
+
+<header class="bar"><div class="wrap barin">
+  <div class="brand">Root Trail</div>
+  <div class="prog"><div class="meter" aria-hidden="true"><i id="mDone"></i><i id="mProg"></i></div><span id="progtxt" class="mono"></span></div>
+</div></header>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>Root Trail</h1>
+    <p class="lede">A hobby map from your first Linux command to CTFs, reverse engineering, bug bounty and hardware gadgets. Pick a topic, work through its resources, mark your progress, and the page suggests what to study next.</p>
+    <span class="rule">Only test systems you own or have written permission to test.</span>
+  </div>
+
+  <section class="blk" aria-labelledby="nh">
+    <h2 id="nh">Study next</h2>
+    <p class="hint">Ranked by what you have started and what it unlocks. Choose a track to steer it.</p>
+    <div class="chips" id="chips"></div>
+    <div class="nextgrid" id="next"></div>
+  </section>
+
+  <section class="blk" aria-labelledby="mh">
+    <h2 id="mh">The map</h2>
+    <p class="hint">Open a topic for resources. The circle on each card cycles not started, in progress, done. Dashed cards still have unfinished prerequisites.</p>
+    <div id="treewrap"><svg id="edges" aria-hidden="true"></svg><div id="tree"></div></div>
+  </section>
+
+  <footer>
+    <span id="syncnote">Progress saves on this device.</span>
+    <span>Every lab, CTF, program and device on this map is meant for legal practice: your own machines, intentionally vulnerable targets, events that invite players, and bug bounty programs with published scope. Radio and hardware rules differ by country, so check yours.</span>
+    <div id="resetbox"><button class="reset" id="resetbtn" type="button">Reset progress</button></div>
+  </footer>
+</main>
+
+<aside id="drawer" hidden aria-label="Topic details"></aside>
+<div id="scrim" hidden></div>
+
+<script>
+(function(){
+'use strict';
+var TR=[['found','Foundations'],['prac','Labs & CTF'],['web','Web'],['sys','Systems & Network'],['bin','Reverse & Binary'],['hw','Hardware'],['bb','Bug Bounty'],['def','Defense Lens']];
+var TN={},TO={};TR.forEach(function(t,i){TN[t[0]]=t[1];TO[t[0]]=i;});
+var N=[];
+function n(id,t,name,p,d,r){N.push({id:id,t:t,n:name,p:p,d:d,r:r,i:N.length});}
+
+/* Foundations */
+n('f-ethics','found','Law, Ethics & Scope',[],'Before any tool: what counts as authorization, what the law cares about, and how responsible disclosure works. Everything on this map assumes you only test what you own or have written permission to test.',[
+ ['EFF: Vulnerability Reporting FAQ','https://www.eff.org/issues/coders/vulnerability-reporting-faq','Docs'],
+ ['disclose.io: safe harbor and disclosure terms','https://disclose.io','Docs'],
+ ['PTES: Pre-engagement','http://www.pentest-standard.org/index.php/Pre-engagement','Docs']]);
+n('f-linux','found','Linux & the Command Line',[],'Shell, files, permissions, processes and pipes. You will live in a terminal for almost everything else here.',[
+ ['OverTheWire: Bandit','https://overthewire.org/wargames/bandit/','Lab'],
+ ['Linux Journey','https://linuxjourney.com','Course'],
+ ['The Linux Command Line','https://linuxcommand.org/tlcl.php','Book']]);
+n('f-net','found','Networking Fundamentals',[],'IP, TCP and UDP, DNS, HTTP, subnetting and common ports. Packets explain every attack and defense you meet later.',[
+ ['Professor Messer: Network+ videos','https://www.professormesser.com/','Video'],
+ ['Cloudflare Learning Center','https://www.cloudflare.com/learning/','Docs'],
+ ['Wireshark documentation','https://www.wireshark.org/docs/','Docs'],
+ ['Beej\'s Guide to Network Programming','https://beej.us/guide/bgnet/','Book']]);
+n('f-py','found','Python for Scripting',[],'Write small scripts that parse output, call APIs and talk to sockets. Your glue language for CTFs and tooling.',[
+ ['Automate the Boring Stuff','https://automatetheboringstuff.com','Book'],
+ ['Official Python tutorial','https://docs.python.org/3/tutorial/','Docs'],
+ ['Real Python','https://realpython.com','Course']]);
+n('f-c','found','C & Memory Basics',[],'Pointers, the stack and the heap. Assembly and memory bugs only make sense after this.',[
+ ['Beej\'s Guide to C','https://beej.us/guide/bgc/','Book'],
+ ['CS50x','https://cs50.harvard.edu/x/','Course'],
+ ['Learn-C.org','https://www.learn-c.org','Course']]);
+n('f-lab','found','VMs & a Starter Lab',['f-linux'],'Run virtual machines on your own computer so every experiment stays contained and disposable.',[
+ ['VirtualBox documentation','https://www.virtualbox.org/wiki/Documentation','Docs'],
+ ['Kali Linux documentation','https://www.kali.org/docs/','Docs'],
+ ['Proxmox VE overview','https://www.proxmox.com/en/products/proxmox-virtual-environment/overview','Docs']]);
+n('f-crypto','found','Cryptography Basics',[],'Hashes, symmetric and public-key crypto, and what goes wrong when they are used badly.',[
+ ['CryptoHack','https://cryptohack.org','Lab'],
+ ['Cryptopals','https://cryptopals.com','Lab'],
+ ['Crypto 101','https://www.crypto101.io','Book']]);
+n('f-web','found','How the Web Works',['f-net'],'HTTP requests, cookies, sessions, HTML, JavaScript and SQL. The raw material of web testing.',[
+ ['MDN: Learn web development','https://developer.mozilla.org/en-US/docs/Learn_web_development','Docs'],
+ ['MDN: HTTP overview','https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview','Docs'],
+ ['JavaScript.info','https://javascript.info','Course'],
+ ['SQLBolt','https://sqlbolt.com','Course']]);
+
+/* Labs & CTF */
+n('c-tools','prac','Scanning & Inspection Tools',['f-net','f-lab'],'Scan and inspect machines you own with Nmap, netcat and Wireshark. Learn to read what a host exposes.',[
+ ['Nmap Reference Guide','https://nmap.org/book/man.html','Docs'],
+ ['Nmap Network Scanning','https://nmap.org/book/','Book'],
+ ['TryHackMe: Nmap room','https://tryhackme.com/room/furthernmap','Lab']]);
+n('c-ctf-intro','prac','CTF Warm-up',['f-linux','f-py'],'Beginner capture-the-flag puzzles with hints. The friendliest way to start solving real problems.',[
+ ['picoCTF','https://picoctf.org','Lab'],
+ ['CTF101','https://ctf101.org','Docs'],
+ ['Hacker101 CTF','https://ctf.hacker101.com','Lab']]);
+n('c-thm','prac','Guided Rooms (TryHackMe)',['c-tools'],'Browser-based rooms with explanations and a provided attack machine. Structured paths with a gentle slope.',[
+ ['TryHackMe','https://tryhackme.com','Lab'],
+ ['Pre Security path','https://tryhackme.com/path/outline/presecurity','Course'],
+ ['Jr Penetration Tester path','https://tryhackme.com/path/outline/jrpenetrationtester','Course']]);
+n('c-vuln','prac','Vulnerable VMs at Home',['c-tools','f-lab'],'Download intentionally vulnerable machines and run them in your own lab. No clock, no account needed.',[
+ ['VulnHub','https://www.vulnhub.com','Lab'],
+ ['Metasploitable 2 guide','https://docs.rapid7.com/metasploit/metasploitable-2/','Docs'],
+ ['DVWA','https://github.com/digininja/DVWA','Lab']]);
+n('c-htb','prac','Hack The Box Machines',['c-thm','s-priv-lin'],'Realistic machines to break into. Community write-ups and walkthrough videos help when you are stuck.',[
+ ['Hack The Box','https://www.hackthebox.com','Lab'],
+ ['HTB Academy','https://academy.hackthebox.com','Course'],
+ ['IppSec walkthroughs','https://ippsec.rocks','Video'],
+ ['0xdf write-ups','https://0xdf.gitlab.io','Docs']]);
+n('c-ctf-team','prac','Live CTFs & Teams',['c-ctf-intro'],'Compete in events listed on CTFtime. Team up, split categories and learn how other people solve things.',[
+ ['CTFtime','https://ctftime.org','Docs'],
+ ['Trail of Bits CTF Field Guide','https://trailofbits.github.io/ctf/','Docs']]);
+n('c-forensics','prac','Forensics & Stego',['c-ctf-intro','f-linux'],'Disk images, memory dumps, packet captures and data hidden inside files. Solve puzzles by following clues.',[
+ ['CTF Field Guide: Forensics','https://trailofbits.github.io/ctf/forensics/','Docs'],
+ ['Volatility 3 documentation','https://volatility3.readthedocs.io','Docs'],
+ ['CyberChef','https://gchq.github.io/CyberChef/','Tool'],
+ ['Autopsy','https://www.autopsy.com','Tool']]);
+n('c-osint','prac','OSINT Challenges',['c-ctf-intro'],'Answer questions using public information, with fictional or CTF-provided targets. Practice the method, not snooping on real people.',[
+ ['OSINT Framework','https://osintframework.com','Docs'],
+ ['Gralhix OSINT exercises','https://gralhix.com/list-of-osint-exercises/','Lab']]);
+n('x-writeups','prac','Write Up Everything',['c-thm'],'Write up each box or lab in your own words. Explaining it later locks it in and builds your own reference.',[
+ ['Obsidian (notes)','https://obsidian.md','Tool'],
+ ['0xdf: example write-up style','https://0xdf.gitlab.io','Docs'],
+ ['GitHub Pages','https://pages.github.com','Docs']]);
+n('x-lab','prac','Dream Home Lab',['f-lab','c-vuln','d-logs'],'A segmented network at home: firewall, vulnerable VMs, a monitoring box and an attacker VM.',[
+ ['OPNsense','https://opnsense.org','Tool'],
+ ['pfSense','https://www.pfsense.org','Tool'],
+ ['Security Onion','https://securityonionsolutions.com','Tool'],
+ ['Proxmox VE','https://www.proxmox.com/en/products/proxmox-virtual-environment/overview','Docs']]);
+
+/* Web */
+n('w-owasp','web','OWASP Top 10',['f-web'],'The standard list of web application weaknesses and how each one works.',[
+ ['OWASP Top 10','https://owasp.org/www-project-top-ten/','Docs'],
+ ['OWASP Cheat Sheet Series','https://cheatsheetseries.owasp.org','Docs'],
+ ['Web Security Testing Guide','https://owasp.org/www-project-web-security-testing-guide/','Docs']]);
+n('w-burp','web','Burp Suite & Proxying',['f-web'],'Intercept and replay browser traffic with a proxy. Your main microscope for web apps.',[
+ ['Burp Suite documentation','https://portswigger.net/burp/documentation/desktop','Docs'],
+ ['Burp Suite Community Edition','https://portswigger.net/burp/communitydownload','Tool'],
+ ['Caido','https://caido.io','Tool']]);
+n('w-juice','web','Practice Apps You Run',['w-owasp','w-burp'],'Deliberately insecure web apps that run on your own machine. Break them as much as you like.',[
+ ['OWASP Juice Shop','https://owasp.org/www-project-juice-shop/','Lab'],
+ ['OWASP WebGoat','https://owasp.org/www-project-webgoat/','Lab'],
+ ['OverTheWire: Natas','https://overthewire.org/wargames/natas/','Lab']]);
+n('w-psa','web','Web Security Academy',['w-owasp','w-burp'],'Free, high quality labs from the makers of Burp. Work through the Apprentice labs across topics first.',[
+ ['Web Security Academy','https://portswigger.net/web-security','Course'],
+ ['All labs','https://portswigger.net/web-security/all-labs','Lab']]);
+n('w-inj','web','SQL & Command Injection',['w-owasp','w-burp'],'How untrusted input turns into code in a database query, a shell command or a template.',[
+ ['PortSwigger: SQL injection','https://portswigger.net/web-security/sql-injection','Course'],
+ ['PortSwigger: OS command injection','https://portswigger.net/web-security/os-command-injection','Course'],
+ ['sqlmap','https://sqlmap.org','Tool']]);
+n('w-xss','web','XSS & Browser Security',['w-owasp','w-burp'],'Reflected, stored and DOM XSS, plus the browser rules (same-origin policy, CSP) that limit them.',[
+ ['PortSwigger: Cross-site scripting','https://portswigger.net/web-security/cross-site-scripting','Course'],
+ ['Google XSS Game','https://xss-game.appspot.com','Lab'],
+ ['alert(1) to win','https://alf.nu/alert1','Lab']]);
+n('w-auth','web','Auth & Access Control',['w-owasp','w-burp'],'Logins, sessions, JWTs, IDOR and broken access control. Some of the most common real-world bugs.',[
+ ['PortSwigger: Access control','https://portswigger.net/web-security/access-control','Course'],
+ ['PortSwigger: Authentication','https://portswigger.net/web-security/authentication','Course'],
+ ['OWASP Authentication Cheat Sheet','https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html','Docs']]);
+n('w-api','web','API Security',['w-auth'],'REST and GraphQL testing, mass assignment and broken object-level authorization.',[
+ ['PortSwigger: API testing','https://portswigger.net/web-security/api-testing','Course'],
+ ['OWASP API Security Top 10','https://owasp.org/API-Security/','Docs'],
+ ['crAPI','https://github.com/OWASP/crAPI','Lab']]);
+n('w-adv','web','Advanced Web Bugs',['w-inj','w-xss','w-auth'],'SSRF, request smuggling, deserialization, race conditions and cache poisoning.',[
+ ['PortSwigger: SSRF','https://portswigger.net/web-security/ssrf','Course'],
+ ['PortSwigger Research','https://portswigger.net/research','Docs'],
+ ['PayloadsAllTheThings','https://github.com/swisskyrepo/PayloadsAllTheThings','Docs']]);
+
+/* Systems & Network */
+n('s-priv-lin','sys','Linux Privilege Escalation',['f-linux','c-tools'],'Turn a low-privilege shell into root on your own lab machines: SUID, sudo rules, cron jobs, capabilities.',[
+ ['GTFOBins','https://gtfobins.github.io','Docs'],
+ ['HackTricks','https://book.hacktricks.wiki','Docs'],
+ ['TryHackMe: Linux PrivEsc','https://tryhackme.com/room/linuxprivesc','Lab']]);
+n('s-win','sys','Windows & Domain Basics',['f-net'],'Users, services, the registry, SMB and how a Windows domain hangs together.',[
+ ['Microsoft Learn: Windows Server','https://learn.microsoft.com/en-us/windows-server/','Docs'],
+ ['Sysinternals','https://learn.microsoft.com/en-us/sysinternals/','Tool'],
+ ['TryHackMe: Active Directory Basics','https://tryhackme.com/room/winadbasics','Lab']]);
+n('s-winpriv','sys','Windows Privilege Escalation',['s-win','c-tools'],'Token tricks, unquoted service paths and weak permissions on Windows lab targets.',[
+ ['LOLBAS','https://lolbas-project.github.io','Docs'],
+ ['HackTricks: Windows','https://book.hacktricks.wiki','Docs'],
+ ['TryHackMe: Windows PrivEsc','https://tryhackme.com/room/windows10privesc','Lab']]);
+n('s-ad','sys','Active Directory Lab',['s-winpriv'],'Build a small domain in your own lab and practice enumeration and Kerberos concepts there.',[
+ ['GOAD (Game of Active Directory)','https://github.com/Orange-Cyberdefense/GOAD','Lab'],
+ ['ADSecurity.org','https://adsecurity.org','Docs'],
+ ['HTB Academy','https://academy.hackthebox.com','Course']]);
+n('s-wifi','sys','Wi-Fi Security (Your Own)',['f-net','c-tools'],'How WPA2 and WPA3 work, and how to audit the strength of your own network and devices you own.',[
+ ['Aircrack-ng documentation','https://www.aircrack-ng.org/documentation.html','Docs'],
+ ['Kismet documentation','https://www.kismetwireless.net/docs/','Docs']]);
+n('s-pivot','sys','Pivoting & Tunnels',['s-priv-lin','s-winpriv'],'Move between networks inside your lab with SSH tunnels, port forwards and proxies.',[
+ ['A visual guide to SSH tunnels','https://iximiuz.com/en/posts/ssh-tunnels/','Docs'],
+ ['HackTricks: Tunneling','https://book.hacktricks.wiki','Docs']]);
+n('s-msf','sys','Metasploit Framework',['c-vuln'],'See how exploit modules, payloads and sessions are structured by using them on lab VMs.',[
+ ['Metasploit Unleashed','https://www.offsec.com/metasploit-unleashed/','Course'],
+ ['Metasploit documentation','https://docs.metasploit.com','Docs'],
+ ['Exploit-DB','https://www.exploit-db.com','Docs']]);
+
+/* Reverse & Binary */
+n('b-asm','bin','x86-64 Assembly',['f-c'],'Registers, the stack and calling conventions. Read compiler output without fear.',[
+ ['OpenSecurityTraining2','https://p.ost2.fyi','Course'],
+ ['Compiler Explorer','https://godbolt.org','Tool'],
+ ['x86 Assembly Guide (UVA)','https://www.cs.virginia.edu/~evans/cs216/guides/x86.html','Docs']]);
+n('b-dbg','bin','Debuggers',['b-asm'],'Step through programs, set breakpoints and inspect memory with GDB and x64dbg.',[
+ ['GDB documentation','https://sourceware.org/gdb/documentation/','Docs'],
+ ['pwndbg','https://github.com/pwndbg/pwndbg','Tool'],
+ ['x64dbg','https://x64dbg.com','Tool']]);
+n('b-re','bin','Reverse Engineering with Ghidra',['b-asm','b-dbg'],'Open a binary in a disassembler and work out what it does. Start with crackmes made for learning.',[
+ ['Ghidra','https://ghidra-sre.org','Tool'],
+ ['crackmes.one','https://crackmes.one','Lab'],
+ ['Reverse Engineering for Beginners','https://beginners.re','Book'],
+ ['Malware Unicorn: RE101','https://malwareunicorn.org/workshops/re101.html','Course']]);
+n('b-pwn','bin','Binary Exploitation Practice',['b-re','f-c'],'Stack overflows, ROP and format strings, on practice binaries built to be broken.',[
+ ['pwn.college','https://pwn.college','Course'],
+ ['ROP Emporium','https://ropemporium.com','Lab'],
+ ['Nightmare','https://guyinatuxedo.github.io','Docs'],
+ ['Exploit Education','https://exploit.education','Lab']]);
+n('b-mal','bin','Malware Analysis (Defensive Lab)',['b-re'],'Study existing samples and public reports inside an isolated VM to understand behavior and detection. Analysis only: no writing or sharing of malware.',[
+ ['Practical Malware Analysis','https://nostarch.com/malware','Book'],
+ ['Malware Unicorn workshops','https://malwareunicorn.org/workshops','Course'],
+ ['CyberDefenders','https://cyberdefenders.org','Lab'],
+ ['FLARE-VM','https://github.com/mandiant/flare-vm','Tool']]);
+n('b-fw','bin','Firmware Analysis',['b-re','h-uart'],'Unpack and read firmware images from devices you own.',[
+ ['Binwalk','https://github.com/ReFirmLabs/binwalk','Tool'],
+ ['OWASP Firmware Security Testing Methodology','https://github.com/scriptingxss/owasp-fstm','Docs'],
+ ['Azeria Labs: ARM assembly','https://azeria-labs.com/writing-arm-assembly-part-1/','Course']]);
+n('b-mobile','bin','Android App Analysis',['b-re','w-api'],'Static and dynamic analysis of Android apps, using the OWASP mobile guides and practice apps.',[
+ ['OWASP MASTG','https://mas.owasp.org/MASTG/','Docs'],
+ ['Frida','https://frida.re','Tool']]);
+
+/* Hardware */
+n('h-elec','hw','Electronics Basics',[],'Voltage, current, resistors, breadboards and a multimeter. Needed before any gadget.',[
+ ['SparkFun tutorials','https://learn.sparkfun.com/tutorials','Course'],
+ ['Adafruit Learn','https://learn.adafruit.com','Course'],
+ ['Ben Eater','https://eater.net','Video']]);
+n('h-rpi','hw','Raspberry Pi as a Pocket Lab',['h-elec','f-linux'],'A small Linux computer. Use it as a portable lab, a Pi-hole or a network sensor on your own LAN.',[
+ ['Raspberry Pi documentation','https://www.raspberrypi.com/documentation/','Docs'],
+ ['Pi-hole','https://pi-hole.net','Tool'],
+ ['Zeek','https://zeek.org','Tool'],
+ ['Kali ARM images','https://www.kali.org/get-kali/#kali-arm','Tool']]);
+n('h-arduino','hw','Microcontrollers',['h-elec'],'Program Arduino and Pico boards: GPIO, serial, timers. Build sensors and USB devices.',[
+ ['Arduino documentation','https://docs.arduino.cc','Docs'],
+ ['Raspberry Pi Pico docs','https://www.raspberrypi.com/documentation/microcontrollers/','Docs'],
+ ['CircuitPython','https://circuitpython.org','Docs']]);
+n('h-esp','hw','ESP32 Projects',['h-arduino','f-net'],'Cheap Wi-Fi and Bluetooth chips. Build scanners and sensors for your own network and devices.',[
+ ['ESP-IDF programming guide','https://docs.espressif.com/projects/esp-idf/en/latest/','Docs'],
+ ['Random Nerd Tutorials','https://randomnerdtutorials.com','Course']]);
+n('h-uart','hw','UART, SPI, I2C & JTAG',['h-arduino'],'Find and talk to serial and debug pins on boards you own, and read logic analyzer captures.',[
+ ['The Hardware Hacking Handbook','https://nostarch.com/hardwarehackinghandbook','Book'],
+ ['sigrok / PulseView','https://sigrok.org','Tool'],
+ ['OpenOCD','https://openocd.org','Tool']]);
+n('h-sdr','hw','Software-Defined Radio',['h-elec','f-py'],'Receive radio signals with a cheap dongle: aircraft, weather satellites, sensors. Start receive-only and check local radio laws.',[
+ ['RTL-SDR quick start guide','https://www.rtl-sdr.com/rtl-sdr-quick-start-guide/','Course'],
+ ['GNU Radio tutorials','https://wiki.gnuradio.org/index.php/Tutorials','Course'],
+ ['Great Scott Gadgets: SDR','https://greatscottgadgets.com/sdr/','Course']]);
+n('h-flipper','hw','Flipper Zero & Multi-tools',['h-elec'],'A pocket tool for sub-GHz, RFID, NFC and infrared. Use it only on your own devices.',[
+ ['Flipper Zero documentation','https://docs.flipper.net','Docs']]);
+n('h-rfid','hw','RFID & NFC (Your Tags)',['h-flipper'],'Learn how common cards and fobs work by inspecting your own tags, and why some formats are weak.',[
+ ['Proxmark3','https://github.com/RfidResearchGroup/proxmark3','Tool'],
+ ['Adafruit PN532 guide','https://learn.adafruit.com/adafruit-pn532-rfid-nfc','Course']]);
+n('h-pcb','hw','Design Your Own PCB',['h-arduino'],'Draw a board in KiCad and have it manufactured. Turn a breadboard idea into a real device.',[
+ ['KiCad documentation','https://docs.kicad.org','Docs'],
+ ['KiCad learning resources','https://www.kicad.org/help/learning-resources/','Course']]);
+n('h-gadget','hw','Build a Pocket Gadget',['h-rpi','h-esp'],'Pick a project and finish it: a network tap for your own LAN, an ESP32 scanner, a Pi Zero USB gadget or an SDR spectrum viewer.',[
+ ['Pi Zero as a USB gadget','https://learn.adafruit.com/turning-your-raspberry-pi-zero-into-a-usb-gadget','Course'],
+ ['Hackaday.io','https://hackaday.io','Docs']]);
+
+/* Bug Bounty */
+n('bb-intro','bb','Bug Bounty Basics & Scope',['w-owasp','f-ethics'],'How programs define scope, safe harbor and payouts, and why staying inside the rules protects you.',[
+ ['Hacker101','https://www.hacker101.com','Course'],
+ ['Bugcrowd University','https://www.bugcrowd.com/hackers/bugcrowd-university/','Course'],
+ ['HackerOne program directory','https://hackerone.com/directory/programs','Docs']]);
+n('bb-recon','bb','In-scope Recon',['bb-intro','c-tools'],'Map the assets a program lists as in scope: subdomains, tech stack, endpoints. Never wander outside scope.',[
+ ['The Bug Hunter\'s Methodology','https://github.com/jhaddix/tbhm','Docs'],
+ ['ProjectDiscovery tools','https://github.com/projectdiscovery','Tool'],
+ ['WSTG: Information Gathering','https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/01-Information_Gathering/','Docs']]);
+n('bb-vdp','bb','First Hunts on VDPs',['bb-recon','w-psa'],'Start with vulnerability disclosure programs and read disclosed reports to see what real findings look like.',[
+ ['HackerOne Hacktivity','https://hackerone.com/hacktivity','Docs'],
+ ['Pentester Land write-ups','https://pentester.land/writeups/','Docs'],
+ ['Bug Bounty Bootcamp','https://nostarch.com/bug-bounty-bootcamp','Book'],
+ ['Intigriti','https://www.intigriti.com','Docs']]);
+n('bb-report','bb','Reports & Disclosure',['bb-intro'],'Clear titles, steps to reproduce, impact and a severity score. A good report is half the payout.',[
+ ['HackerOne documentation','https://docs.hackerone.com','Docs'],
+ ['CVSS calculator','https://www.first.org/cvss/calculator/4.0','Tool'],
+ ['Hacker101','https://www.hacker101.com','Course']]);
+n('bb-adv','bb','Bug Chains & Business Logic',['bb-vdp','w-adv'],'Chain small bugs together, find logic flaws and study top hunters\' write-ups.',[
+ ['PortSwigger Research','https://portswigger.net/research','Docs'],
+ ['Orange Tsai\'s blog','https://blog.orange.tw','Docs'],
+ ['Pentester Land write-ups','https://pentester.land/writeups/','Docs']]);
+
+/* Defense lens */
+n('d-hardening','def','Harden Your Own Lab',['f-lab','f-linux'],'Lock down your lab machines with CIS benchmarks and Lynis. You understand attacks better when you fix them.',[
+ ['CIS Benchmarks','https://www.cisecurity.org/cis-benchmarks','Docs'],
+ ['Lynis','https://cisofy.com/lynis/','Tool']]);
+n('d-logs','def','Logs & Detection',['f-net','f-linux'],'See your lab traffic from the defender\'s side: logs, Sigma rules and the MITRE ATT&CK map.',[
+ ['MITRE ATT&CK','https://attack.mitre.org','Docs'],
+ ['Sigma rules','https://github.com/SigmaHQ/sigma','Docs'],
+ ['Security Onion','https://securityonionsolutions.com','Tool']]);
+n('d-cloud','def','Cloud Security Basics',['f-net','w-owasp'],'Misconfigured storage, IAM mistakes and intentionally vulnerable cloud labs.',[
+ ['flAWS','https://flaws.cloud','Lab'],
+ ['flAWS2','https://flaws2.cloud','Lab'],
+ ['CloudGoat','https://github.com/RhinoSecurityLabs/cloudgoat','Lab']]);
+
+/* ---------- graph ---------- */
+var B={};N.forEach(function(x){B[x.id]=x;x.k=[];});
+N.forEach(function(x){x.p.forEach(function(q){B[q].k.push(x.id);});});
+function tier(x){if(x._t!=null)return x._t;var m=-1;x.p.forEach(function(q){m=Math.max(m,tier(B[q]));});x._t=m+1;return x._t;}
+N.forEach(tier);
+function desc(x){if(x._d)return x._d;var s={};x.k.forEach(function(q){s[q]=1;var d=desc(B[q]);for(var z in d)s[z]=1;});x._d=s;return s;}
+N.forEach(desc);
+
+/* ---------- state ---------- */
+var st={s:{},r:{}},focus=null,cur=null,touched=false,els={},edges=[],dr=null;
+var LS='root-trail-v1';
+var $=function(i){return document.getElementById(i);};
+function S(id){return st.s[id]||0;}
+function avail(x){return x.p.every(function(q){return S(q)===2;});}
+function resDone(x){var c=0;x.r.forEach(function(_,i){if(st.r[x.id+'|'+i])c++;});return c;}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function h(tag,props,kids){var e=document.createElement(tag);if(props)for(var k in props){if(k==='class')e.className=props[k];else if(k==='text')e.textContent=props[k];else e.setAttribute(k,props[k]);}(kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==='string'?document.createTextNode(c):c);});return e;}
+
+function loadLocal(){try{var v=JSON.parse(localStorage.getItem(LS)||'null');if(v&&v.s&&v.r)st={s:v.s,r:v.r};}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(st));}catch(e){}}
+var ref=null,timer=null,writing=false,dirty=false;
+function setNote(m){$('syncnote').textContent=m==='synced'?'Progress is saved to your account and this device.':'Progress saves on this device.';}
+function persist(){saveLocal();if(!ref)return;dirty=true;clearTimeout(timer);timer=setTimeout(flush,700);}
+function flush(){
+  if(writing){timer=setTimeout(flush,400);return;}
+  if(!dirty||!ref)return;
+  dirty=false;writing=true;
+  ref.set(clone(st)).then(function(){setNote('synced');},function(){setNote('local');}).then(function(){writing=false;});
+}
+function hasAny(){return Object.keys(st.s).length>0||Object.keys(st.r).length>0;}
+function merge(a,b){var s={},r={},k;for(k in a.s)s[k]=a.s[k];for(k in b.s)s[k]=Math.max(s[k]||0,b.s[k]);for(k in a.r)r[k]=1;for(k in b.r)r[k]=1;return {s:s,r:r};}
+function initDb(){
+  if(!(window.claude&&window.claude.use))return;
+  var dbp;
+  Promise.all([window.claude.use('db'),window.claude.use('user')]).then(function(a){
+    var db=a[0],u=a[1];if(!db||!u)return null;
+    return u.id().then(function(id){if(!id)return null;ref=db.doc('data/users/'+id+'/progress');return ref.get();});
+  }).then(function(snap){
+    if(!ref)return;
+    if(snap&&snap.exists){
+      var d=snap.data()||{},remote={s:clone(d.s||{}),r:clone(d.r||{})};
+      st=touched?merge(st,remote):remote;
+      saveLocal();update();syncDrawer();
+      if(touched){dirty=true;flush();}else setNote('synced');
+    }else if(hasAny()){dirty=true;flush();}
+    else setNote('synced');
+  }).catch(function(){ref=null;setNote('local');});
+}
+
+/* ---------- recommender ---------- */
+function recs(){
+  var out=[];
+  var fu=focus?N.filter(function(x){return x.t===focus&&S(x.id)!==2;}):null;
+  N.forEach(function(x){
+    if(S(x.id)===2||!avail(x))return;
+    var score=0,lead=null;
+    if(focus){
+      var d=desc(x);
+      var leads=fu.filter(function(y){return y.id===x.id||d[y.id];});
+      if(!leads.length)return;
+      score+=leads.length*10;
+      leads.sort(function(a,b){return a._t-b._t;});
+      lead=leads[0];
+    }else{
+      score+=Object.keys(desc(x)).length*2;
+    }
+    if(S(x.id)===1)score+=100;
+    score-=x._t*1.5;
+    var why;
+    if(S(x.id)===1)why='You already started this. Keep going.';
+    else if(focus&&lead&&lead.id!==x.id)why='Needed for '+lead.n+'.';
+    else if(x.k.length)why='Unlocks '+x.k.length+(x.k.length===1?' topic':' topics')+' directly.';
+    else why='Ready. All prerequisites are done.';
+    out.push({x:x,score:score,why:why});
+  });
+  out.sort(function(a,b){return b.score-a.score||a.x.i-b.x.i;});
+  return out.slice(0,3);
+}
+
+/* ---------- build ---------- */
+var CHECK='<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 6.5l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function cycle(id){setStatus(id,(S(id)+1)%3);}
+function build(){
+  var tree=$('tree');tree.textContent='';
+  var maxT=0;N.forEach(function(x){if(x._t>maxT)maxT=x._t;});
+  for(var t=0;t<=maxT;t++){
+    var items=N.filter(function(x){return x._t===t;}).sort(function(a,b){return TO[a.t]-TO[b.t]||a.i-b.i;});
+    var row=h('div',{class:'row'});
+    items.forEach(function(x){
+      var open=h('button',{class:'open',type:'button'},[
+        h('span',{class:'tag',text:TN[x.t]}),
+        h('span',{class:'ttl',text:x.n}),
+        h('span',{class:'meta mono'})]);
+      var mark=h('button',{class:'mark',type:'button'});mark.innerHTML=CHECK;
+      var el=h('div',{class:'node'},[open,mark]);
+      el.style.setProperty('--tc','var(--t-'+x.t+')');
+      open.onclick=function(){openNode(x.id);};
+      mark.onclick=function(){cycle(x.id);};
+      open.onmouseenter=function(){hlEdges(x.id);};
+      open.onmouseleave=function(){hlEdges(cur);};
+      els[x.id]={el:el,open:open,mark:mark,meta:open.lastChild};
+      row.appendChild(el);
+    });
+    tree.appendChild(h('section',{class:'tier'},[h('div',{class:'tier-label',text:t===0?'Level 0 · start anywhere':'Level '+t}),row]));
+  }
+  var svg=$('edges'),NS='http://www.w3.org/2000/svg';
+  N.forEach(function(x){x.p.forEach(function(p){var e=document.createElementNS(NS,'path');e.setAttribute('class','edge');svg.appendChild(e);edges.push({a:p,b:x.id,el:e});});});
+}
+var raf=0;
+function draw(){
+  cancelAnimationFrame(raf);
+  raf=requestAnimationFrame(function(){
+    var w=$('treewrap'),c=w.getBoundingClientRect(),svg=$('edges');
+    svg.setAttribute('width',w.scrollWidth);svg.setAttribute('height',w.scrollHeight);
+    edges.forEach(function(e){
+      var a=els[e.a].el.getBoundingClientRect(),b=els[e.b].el.getBoundingClientRect();
+      var x1=a.left-c.left+a.width/2,y1=a.bottom-c.top,x2=b.left-c.left+b.width/2,y2=b.top-c.top;
+      var k=Math.max(24,(y2-y1)*0.5);
+      e.el.setAttribute('d','M'+x1+' '+y1+' C'+x1+' '+(y1+k)+' '+x2+' '+(y2-k)+' '+x2+' '+y2);
+    });
+  });
+}
+function hlEdges(id){edges.forEach(function(e){e.el.classList.toggle('hl',!!id&&(e.a===id||e.b===id));});}
+
+/* ---------- update ---------- */
+var LBL=['not started','in progress','done'];
+function update(){
+  var R=recs(),ri={};R.forEach(function(c,i){ri[c.x.id]=i+1;});
+  var done=0,prog=0;
+  N.forEach(function(x){
+    var s=S(x.id);if(s===2)done++;if(s===1)prog++;
+    var o=els[x.id],a=avail(x);
+    var cls='node'+(s===2?' done':s===1?' prog':'')+(!a&&s!==2?' locked':'')+(ri[x.id]?' rec':'')+(focus&&x.t!==focus?' dim':'')+(cur===x.id?' sel':'');
+    o.el.className=cls;
+    var old=o.el.querySelector('.nextTag');if(old)old.remove();
+    if(ri[x.id])o.el.insertBefore(h('span',{class:'nextTag',text:'NEXT '+ri[x.id]}),o.el.firstChild);
+    var rc=resDone(x);
+    o.meta.textContent=(s===2?'done · ':'')+(rc?rc+'/'+x.r.length:x.r.length)+' resources';
+    o.mark.setAttribute('aria-label',x.n+': '+LBL[s]+'. Activate to change.');
+    o.open.setAttribute('aria-label',x.n+', '+LBL[s]+(a||s===2?'':', prerequisites unfinished'));
+  });
+  edges.forEach(function(e){
+    var c='edge'+(S(e.a)===2?' d':'')+(focus&&B[e.a].t!==focus&&B[e.b].t!==focus?' dim':'');
+    e.el.setAttribute('class',c+(cur&&(e.a===cur||e.b===cur)?' hl':''));
+  });
+  var T=N.length;
+  $('mDone').style.width=(done/T*100)+'%';$('mProg').style.width=(prog/T*100)+'%';
+  $('progtxt').textContent=done+' of '+T+' done'+(prog?' · '+prog+' started':'');
+  renderChips();renderNext(R);
+}
+function renderChips(){
+  var box=$('chips');box.textContent='';
+  var all=h('button',{class:'chip',type:'button','aria-pressed':String(!focus),text:'All tracks'});
+  all.onclick=function(){focus=null;update();};box.appendChild(all);
+  TR.forEach(function(t){
+    var tot=0,dn=0;N.forEach(function(x){if(x.t===t[0]){tot++;if(S(x.id)===2)dn++;}});
+    var dot=h('i',{class:'dot'});dot.style.background='var(--t-'+t[0]+')';
+    var b=h('button',{class:'chip',type:'button','aria-pressed':String(focus===t[0])},[dot,t[1],h('span',{class:'cnt mono',text:dn+'/'+tot})]);
+    b.onclick=function(){focus=(focus===t[0])?null:t[0];update();};
+    box.appendChild(b);
+  });
+}
+function renderNext(R){
+  var box=$('next');box.textContent='';
+  if(!R.length){
+    var left=N.filter(function(x){return S(x.id)!==2&&(!focus||x.t===focus);}).length;
+    box.appendChild(h('div',{class:'empty',text:left?'Nothing is ready yet in this view. Finish a prerequisite on the map to unlock more.':'Everything here is done. Pick another track or go build something.'}));
+    return;
+  }
+  R.forEach(function(c,i){
+    var b=h('button',{class:'ncard',type:'button'},[
+      h('span',{class:'rank mono',text:'#'+(i+1)}),
+      h('span',{class:'ntrack',text:TN[c.x.t]+' · Level '+c.x._t}),
+      h('span',{class:'nttl',text:c.x.n}),
+      h('span',{class:'nwhy',text:c.why}),
+      h('span',{class:'ngo',text:'Open topic →'})]);
+    b.onclick=function(){openNode(c.x.id);scrollToNode(c.x.id);};
+    box.appendChild(b);
+  });
+}
+function scrollToNode(id){var e=els[id].el;try{e.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){e.scrollIntoView();}}
+
+/* ---------- status + drawer ---------- */
+function setStatus(id,v){if(v)st.s[id]=v;else delete st.s[id];touched=true;persist();update();syncDrawer();}
+function openNode(id){
+  cur=id;var x=B[id],d=$('drawer');d.textContent='';
+  var dot=h('i');dot.style.background='var(--t-'+x.t+')';
+  var close=h('button',{class:'close',type:'button',text:'Close'});close.onclick=closeDrawer;
+  d.appendChild(h('div',{class:'dtop'},[h('div',{class:'dtag'},[dot,TN[x.t]+' · Level '+x._t]),close]));
+  d.appendChild(h('h3',{text:x.n}));
+  d.appendChild(h('p',{text:x.d}));
+  var seg=h('div',{class:'seg',role:'group','aria-label':'Status'}),btns=[];
+  ['Not started','In progress','Done'].forEach(function(l,i){var b=h('button',{type:'button',text:l});b.onclick=function(){setStatus(id,i);};btns.push(b);seg.appendChild(b);});
+  d.appendChild(seg);
+  if(x.p.length){
+    d.appendChild(h('div',{class:'dh',text:'Needs first'}));
+    var pp=h('div',{class:'pills'});
+    x.p.forEach(function(q){var ok=S(q)===2,b=h('button',{class:'pill'+(ok?' ok':''),type:'button',text:(ok?'✓ ':'')+B[q].n});b.onclick=function(){openNode(q);scrollToNode(q);};pp.appendChild(b);});
+    d.appendChild(pp);
+  }
+  var cnt=h('span');
+  d.appendChild(h('div',{class:'dh'},['Resources · ',cnt]));
+  var ul=h('ul',{class:'res'});
+  x.r.forEach(function(r,i){
+    var k=id+'|'+i,cb=h('input',{type:'checkbox',id:'rc-'+id+'-'+i,'aria-label':'Mark '+r[0]+' as studied'});
+    cb.checked=!!st.r[k];
+    cb.onchange=function(){if(cb.checked){st.r[k]=1;if(S(id)===0)st.s[id]=1;}else delete st.r[k];touched=true;persist();update();syncDrawer();};
+    var a=h('a',{href:r[1],target:'_blank',rel:'noopener noreferrer',text:r[0]});
+    ul.appendChild(h('li',{},[cb,h('div',{},[a,h('span',{class:'k',text:r[2]})])]));
+  });
+  d.appendChild(ul);
+  if(x.k.length){
+    d.appendChild(h('div',{class:'dh',text:'Unlocks'}));
+    var up=h('div',{class:'pills'});
+    x.k.forEach(function(q){var b=h('button',{class:'pill',type:'button',text:B[q].n});b.onclick=function(){openNode(q);scrollToNode(q);};up.appendChild(b);});
+    d.appendChild(up);
+  }
+  dr={id:id,btns:btns,cnt:cnt,cbs:ul};
+  d.hidden=false;$('scrim').hidden=false;document.body.classList.add('has-drawer');
+  d.scrollTop=0;syncDrawer();update();draw();
+}
+function syncDrawer(){
+  if(!dr||!cur)return;var x=B[dr.id],s=S(dr.id);
+  dr.btns.forEach(function(b,i){b.setAttribute('aria-pressed',String(i===s));});
+  dr.cnt.textContent=resDone(x)+'/'+x.r.length+' studied';
+}
+function closeDrawer(){cur=null;dr=null;$('drawer').hidden=true;$('scrim').hidden=true;document.body.classList.remove('has-drawer');hlEdges(null);update();draw();}
+$('scrim').onclick=closeDrawer;
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&cur)closeDrawer();});
+
+/* reset (confirmation lives in the page) */
+function showReset(){
+  var box=$('resetbox');box.textContent='';
+  var b=h('button',{class:'reset',type:'button',text:'Reset progress'});
+  b.onclick=askReset;box.appendChild(b);
+}
+function askReset(){
+  var box=$('resetbox');box.textContent='';
+  var yes=h('button',{class:'danger',type:'button',text:'Yes, erase progress'}),no=h('button',{class:'reset',type:'button',text:'Cancel'});
+  box.appendChild(h('div',{class:'confirm'},[h('span',{text:'Erase all progress?'}),yes,no]));
+  no.onclick=showReset;
+  yes.onclick=function(){st={s:{},r:{}};touched=true;persist();update();syncDrawer();if(cur)openNode(cur);showReset();};
+}
+$('resetbtn').onclick=askReset;
+
+/* ---------- boot ---------- */
+loadLocal();build();update();draw();
+window.addEventListener('resize',draw);
+if(window.ResizeObserver)new ResizeObserver(draw).observe($('treewrap'));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+initDb();
+})();
+</script>
+
+</body></html>
